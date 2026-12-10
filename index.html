@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manuale cambio formato</title>
+<meta name="claude:search" content="Archivio dei formati di cambio formato di una macchina di imballaggio (Novopac). Ogni formato ha prodotto, misura scatola e le quote di regolazione numerate. Si può aggiungere, consultare, duplicare e modificare un formato. Simile a una scheda di setup macchina.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mu:#6b7280;--bd:#e3e1da;--ac:#2f5d8a;--ac2:#fff;--wa:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ecedee;--mu:#9aa0a6;--bd:#33363a;--ac:#6ea8e0;--ac2:#10151a;--wa:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ecedee;--mu:#9aa0a6;--bd:#33363a;--ac:#6ea8e0;--ac2:#10151a;--wa:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px}
+.li{cursor:pointer;display:flex;gap:12px;align-items:center}
+.num{background:var(--ac);color:var(--ac2);font-weight:700;border-radius:10px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.n{font-weight:700}.c{color:var(--mu);font-size:.9rem}
+input{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+label{font-size:.78rem;color:var(--mu);display:block;margin-bottom:2px}
+button{padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--ac2);font:inherit;font-weight:600;cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:500}
+button.d{background:transparent;color:var(--wa);border:1px solid var(--bd)}
+.bar{display:flex;gap:8px;margin-bottom:12px}.bar input{flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.r:last-child{border:0}.r .p{color:var(--mu);font-size:.85rem}.r b{text-align:right}
+.fr{margin-bottom:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msg{text-align:center;color:var(--mu);padding:20px}#err{color:var(--wa);font-size:.9rem;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Manuale cambio formato</h1>
+<div id="app"></div>
+<div id="err"></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const P=[["0","Visualizzatore"],["1","Larghezza guide nastro alimentazione"],["2","Profondità blocaggio"],["2.1","Riscontro blocaggio",["Prof.","Larg."]],["2.3","Profondità decompressore"],["2.4","Fotocellula B205 conteggio",["Altezza","Prof."]],["2.5","Fotocellula B204 presenza",["Altezza","Prof."]],["3","Pala spinta introduzione"],["4","Guida introduzione destra"],["5","Guide Dx+Sx nastro introduzione traslatore"],["6","Profondità riscontro nastro intr. trasl."],["7.1","Pala traslatore"],["7.2","Pala traslatore riscontro"],["8.1","Profondità guida introduzione destra"],["8.2","Profondità guida introduzione sinistra"],["9","Volantino altezza magazzino cartoni"],["10.1","Volantino guida magazzino cartoni destra"],["10.2","Volantino guida magazzino cartoni sinistra"],["10.3","Lamiera ferma cartone"],["11.1","Profondità guida cartone destra"],["11.2","Profondità guida cartone sinistra"],["12.1","Guida dx chiusura aletta anteriore destra",["Altezza","Prof."]],["12.2","Guida sx chiusura aletta anteriore sinistra",["Altezza","Prof."]],["13.1","Altezza pistola laterale destra",["Alte","Basse"]],["13.2","Altezza pistola laterale sinistra",["Alte","Basse"]],["15.1","Pressore laterale destro",["Altezza","Prof."]],["15.2","Pressore laterale sinistro",["Altezza","Prof."]],["16","Volantino larghezza pala pressore superiore"],["17","Altezza carro superiore"],["18","Profondità cilindro riscontro cartone"],["19","Volantino larghezza macchina"],["20","Volantino profondità cartone"]];
+const DEF={"3":"Sostituire","5":"Regolare con prodotto","7.1":"Sostituire","7.2":"Sostituire","10.3":"Sostituire"};
+const SEED=[
+["1","500 G","3x2 scatola","","0=1;1=Reg. con prodotto;2=280;2.1=125~67;2.3=75;2.4=270~135;4=220;6=291;8.1=Fissa;8.2=295;9=343;10.1=Reg. con cartone;10.2=99797;11.1=143;11.2=150;12.1=140~442;12.2=140~445;13.1=MAX~40;13.2=MAX~40;15.1=100~53;15.2=100~53;16=00195;17=192;18=111;19=000070;20=190.2"],
+["2","500 gr","4x3 scatola","","0=2;1=Reg. con prodotto;2=240;2.1=160~65;2.3=110;2.4=270~135;4=185;6=220;8.1=Fissa;8.2=226;9=337;10.1=99798;10.2=99661;11.1=113;11.2=119;12.1=140~44;12.2=140~44;13.1=MAX~60;13.2=MAX~60;15.1=100~53;15.2=100~53;16=00103;17=192;18=185;19=160;20=000244"],
+["3","250 gr","3x2 scatola","","0=3;1=Reg. con prodotto;2=260;2.1=141~57;2.3=95;2.4=283~135;4=200;6=267;8.1=Fissa;8.2=270;9=330;10.1=99708 (con CRS);10.2=99752;11.1=132;11.2=143;12.1=140~442;12.2=140~445;13.1=MAX~60;13.2=MAX~60;15.1=100~53;15.2=100~53;16=00146;17=177;18=135;19=180.1;20=40"],
+["4","750 gr","4x3 scatola","","0=4;1=Reg. con prodotto;2=220;2.1=183~57;2.3=132;2.4=283~135;4=162;6=180;8.1=Fissa;8.2=185;9=330;10.1=99862;10.2=99608;11.1=106;11.2=109;12.1=140~442;12.2=140~445;13.1=MAX~60;13.2=MAX~60;15.1=100~53;15.2=100~53;16=00039;17=177;18=217;19=99986;20=140.1"],
+["5","Quadro 314","3x2 scatola","Formato prova non fornito dal cliente","0=5;1=Reg. con prodotto;2=275;2.1=128~67;2.3=81;2.5=105~113;4=214;6=288;8.1=Fissa;8.2=293;9=455;10.1=99630;10.2=99851;11.1=170;11.2=168;12.1=90~442;12.2=90~445;13.1=130~25;13.2=135~25;15.1=56~53;15.2=56~53;16=00185;17=299;18=116;19=00102;20=190.1"],
+["6","250 g 4x3","250 g","Pressori laterali: sostituire","0=6;1=Reg. con prodotto;2=280;2.1=130~75;2.3=105;4=190;6=240;8.1=Fisso;8.2=247;9=405;10.1=Reg. con cartone;10.2=99176;11.1=145;11.2=145;13.1=175~45;13.2=175~45;15.1=65~55;15.2=65~;16=00155;17=253;18=156;19=00045;20=174"],
+["7","500 Greenat Blanca","3x2","","1=Con prodotto;2=270;2.1=134~65;2.3=88;3=Sostituire F3;4=205;6=266;8.1=Fissa;8.2=270;9=380;10.1=Con cartone;10.2=99772;11.1=140;11.2=140;13.1=195~50;13.2=195~50;15.1=70~;15.2=70~;16=00166;17=225;18=128;19=00055;20=188"],
+["8","Vaso 720 (6803)","3x2","","0=8;1=Reg. con prodotto;2=265;2.1=140~57;2.3=105;2.4=220~125;2.5=100~105;3=Sostituire F8;4=185;6=251;8.2=260;9=395;10.1=Reg. con prodotto;10.2=99741;11.1=139;11.2=140/150;13.1=170~50;13.2=170~50;15.1=70~53;15.2=70~53;16=00140;17=240;18=144;19=00042;20=176"],
+["11","500 gr","3x2 scatola","CAI 567 – 11+10F","0=11;1=Regolare con prodotto;2=280;2.1=125~67;2.3=75;2.4=275~260;2.5=112~88;3=Sostituire F11;4=213;6=281;8.1=Fissa;8.2=295;9=360;10.1=99669;10.2=99797;11.1=135;11.2=150;12.1=140~442;12.2=140~445;13.1=MAX~45;13.2=MAX~45;15.1=100~53;15.2=100~53;16=00195;17=208;18=111;19=00055;20=190.2"]];
+let list=[],coll=null,loaded=false,cur=null,mode="list",q="",armed=false;
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function err(t){$("err").textContent=t||""}
+function parse(s){const m={};s.split(";").forEach(p=>{const i=p.indexOf("=");if(i>0)m[p.slice(0,i)]=p.slice(i+1)});return P.map(p=>m[p[0]]!=null?m[p[0]]:(DEF[p[0]]||""))}
+function go(m,f){mode=m;cur=f||null;armed=false;err("");render()}
+function render(){
+  const a=$("app");a.textContent="";
+  if(!loaded){a.appendChild(el("div",null,"")).id="msg";$("msg").textContent=window._m||"Caricamento…";return}
+  if(mode==="list")return rList(a);
+  if(mode==="view"){cur=list.find(x=>x.id===cur.id)||cur;return rView(a,cur)}
+  rForm(a,cur,mode==="dup");
+}
+function rList(a){
+  const bar=el("div","bar"),s=el("input");s.type="search";s.placeholder="Cerca prodotto, misura o numero";s.value=q;
+  s.oninput=()=>{q=s.value;const p=s.selectionStart;render();const n=document.querySelector("input[type=search]");n.focus();n.setSelectionRange(p,p)};
+  const nb=el("button",null,"+ Nuovo");nb.onclick=()=>go("new");bar.append(s,nb);a.appendChild(bar);
+  const t=q.trim().toLowerCase();
+  const L=list.filter(f=>!t||[f.numero,f.prodotto,f.formato].some(x=>(x||"").toLowerCase().includes(t))).sort((x,y)=>parseInt(x.numero)-parseInt(y.numero));
+  if(!list.length){const b=el("button",null,"Importa i 9 formati iniziali");b.onclick=seed;const d=el("div","card");d.appendChild(el("div","c","Nessun formato salvato."));d.appendChild(b);b.style.marginTop="10px";a.appendChild(d)}
+  else if(!L.length)a.appendChild(el("div","c","Nessun risultato."));
+  L.forEach(f=>{const c=el("div","card li");c.onclick=()=>go("view",f);c.appendChild(el("div","num",f.numero));
+    const d=el("div");d.appendChild(el("div","n",f.prodotto));d.appendChild(el("div","c",f.formato));c.appendChild(d);a.appendChild(c)});
+}
+async function seed(){
+  try{await Promise.all(SEED.map(s=>coll.add({numero:s[0],prodotto:s[1],formato:s[2],note:s[3],v:parse(s[4]),updatedAt:Date.now()})))}catch(e){err("Importazione non riuscita ("+(e&&e.code||"errore")+")")}
+}
+function rView(a,f){
+  const b=el("button","g","← Elenco");b.onclick=()=>go("list");a.appendChild(b);
+  const c=el("div","card");c.style.marginTop="10px";
+  c.appendChild(el("div","c","Formato n. "+f.numero));c.appendChild(el("div","n",f.prodotto+" · "+f.formato));
+  if(f.note)c.appendChild(el("div","c","Note: "+f.note));
+  const ac=el("div","acts");
+  const e=el("button",null,"Modifica");e.onclick=()=>go("edit",f);
+  const d=el("button","g","Duplica");d.onclick=()=>go("dup",f);
+  const x=el("button","d","Elimina");
+  x.onclick=async()=>{if(!armed){armed=true;x.textContent="Conferma eliminazione";setTimeout(()=>{armed=false;if(x.isConnected)x.textContent="Elimina"},4000);return}
+    try{await coll.doc(f.id).delete();go("list")}catch(er){err("Eliminazione non riuscita.")}};
+  ac.append(e,d,x);c.appendChild(ac);
+  P.forEach((p,i)=>{const v=(f.v||[])[i]||"";const r=el("div","r");
+    r.appendChild(el("div","p",p[0]+" · "+p[1]));
+    const vals=v.split("~");const t=p[2]?p[2].map((l,k)=>l+" "+(vals[k]||"–")).join(" · "):(v||"–");
+    r.appendChild(el("b",null,t));c.appendChild(r)});
+  a.appendChild(c);
+}
+function rForm(a,f,dup){
+  const isNew=!f||dup;const b=el("button","g","← "+(f&&!dup?"Annulla":"Elenco"));b.onclick=()=>f&&!dup?go("view",f):go("list");a.appendChild(b);
+  const c=el("div","card");c.style.marginTop="10px";
+  c.appendChild(el("div","n",isNew?"Nuovo formato":"Modifica formato"));
+  const H={};
+  [["numero","Numero formato"],["prodotto","Prodotto"],["formato","Formato (es. 3x2 scatola)"],["note","Note"]].forEach(([k,l])=>{
+    const d=el("div","fr");d.appendChild(el("label",null,l));const i=el("input");i.value=f?(dup&&k==="numero"?"":(f[k]||"")):"";if(k==="numero")i.inputMode="numeric";d.appendChild(i);H[k]=i;c.appendChild(d)});
+  const V=[];
+  P.forEach((p,i)=>{const d=el("div","fr");d.appendChild(el("label",null,p[0]+" · "+p[1]));
+    const cur=((f&&f.v||[])[i]!=null&&f?f.v[i]:(DEF[p[0]]||"")).split("~");
+    const n=p[2]?2:1;const w=el("div",n===2?"two":"");const ins=[];
+    for(let k=0;k<n;k++){const x=el("input");x.value=cur[k]||"";if(n===2)x.placeholder=p[2][k];w.appendChild(x);ins.push(x)}
+    d.appendChild(w);V.push(ins);c.appendChild(d)});
+  const sv=el("button",null,"Salva");sv.style.width="100%";
+  sv.onclick=async()=>{
+    const data={numero:H.numero.value.trim(),prodotto:H.prodotto.value.trim(),formato:H.formato.value.trim(),note:H.note.value.trim(),
+      v:V.map(ins=>ins.map(x=>x.value.trim()).join("~").replace(/^~$/,"")),updatedAt:Date.now()};
+    if(!data.numero||!data.prodotto){err("Numero formato e prodotto sono obbligatori.");return}
+    sv.disabled=true;
+    try{
+      if(isNew){await coll.add(data);go("list")}else{await coll.doc(f.id).update(data);go("view",f)}
+    }catch(e){err("Salvataggio non riuscito: servono i permessi di modifica ("+(e&&e.code||"errore")+").");sv.disabled=false}
+  };
+  c.appendChild(sv);a.appendChild(c);
+}
+const firebaseConfig={
+  // INCOLLA QUI la configurazione del tuo progetto Firebase
+  apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""
+};
+(function(){
+  if(!firebaseConfig.projectId){window._m="Configurazione Firebase mancante: incolla i dati del progetto nel file.";return}
+  try{
+    firebase.initializeApp(firebaseConfig);
+    coll=firebase.firestore().collection("formati");
+    coll.onSnapshot(s=>{loaded=true;list=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(mode==="list"||mode==="view")render()},
+      e=>{window._m="Impossibile leggere i dati ("+(e&&e.code||"errore")+"). Controlla le regole di Firestore.";render()});
+  }catch(e){window._m="Errore di configurazione Firebase."}
+})();
+render();
+</script>
+</body>
+</html>
