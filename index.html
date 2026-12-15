@@ -61,7 +61,7 @@ function render(){
   const a=$("app");a.textContent="";
   if(!loaded){a.appendChild(el("div",null,"")).id="msg";$("msg").textContent=window._m||"Caricamento…";return}
   if(mode==="list")return rList(a);
-  if(mode==="view"){cur=list.find(x=>x.id===cur.id)||cur;return rView(a,cur)}
+  if(mode==="view"){const l=list.find(x=>x.id===cur.id);if(l&&(l.updatedAt||0)>=(cur.updatedAt||0))cur=l;return rView(a,cur)}
   rForm(a,cur,mode==="dup");
 }
 function rList(a){
@@ -116,19 +116,20 @@ function rForm(a,f,dup){
     if(!data.numero||!data.prodotto){err("Numero formato e prodotto sono obbligatori.");return}
     sv.disabled=true;
     try{
-      if(isNew){await coll.add(data);go("list")}else{await coll.doc(f.id).update(data);go("view",f)}
+      if(isNew){await coll.add(data);go("list")}else{await coll.doc(f.id).update(data);go("view",Object.assign({},f,data))}
     }catch(e){err("Salvataggio non riuscito: servono i permessi di modifica ("+(e&&e.code||"errore")+").");sv.disabled=false}
   };
   c.appendChild(sv);a.appendChild(c);
 }
-const firebaseConfig={
-    apiKey: "AIzaSyDwnAQDaaxo3XvgLXA05oDAnYoROO8njh0",
+const firebaseConfig = {
+  apiKey: "AIzaSyDwnAQDaaxo3XvgLXA05oDAnYoROO8njh0",
   authDomain: "cartonatrice.firebaseapp.com",
   projectId: "cartonatrice",
   storageBucket: "cartonatrice.firebasestorage.app",
   messagingSenderId: "334934557423",
   appId: "1:334934557423:web:b359dc08d91647dce2d11a",
   measurementId: "G-YT1EJ0GEX8"
+};
 };
 (function(){
   if(!firebaseConfig.projectId){window._m="Configurazione Firebase mancante: incolla i dati del progetto nel file.";return}
